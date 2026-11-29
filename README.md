@@ -22,7 +22,7 @@ The previous Vercel portfolio uses `legacy-vercel/` for its permanent redirects.
 
 The dedicated showcase is `/projects.html`, linked from every page. Stable individual links are `/projects.html#crab-chess` and `/projects.html#voces-de-la-plaza`. Repository links work immediately; demo buttons appear when their actual addresses are entered in site.json.
 
-Set `blog_url` in site.json to the real WordPress address and rebuild to show the blog section at `/projects.html#blog`, including links to its two project articles. In WordPress, set `PORTFOLIO_URL` to the personal site's verified base URL: the setup adds a **Portafolio de proyectos** navigation/footer link and article links to the corresponding showcase sections. Use the same base URL after the Vercel migration. The blog navigation and footer return to the same `#blog` section on the GitHub Pages site.
+The configured `blog_url` in site.json provides the WordPress address for the blog section at `/projects.html#blog`. The WordPress navigation and footer return there using the origin configured as `PORTFOLIO_URL`.
 
 ## Migration and search engines
 

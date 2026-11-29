@@ -7,7 +7,7 @@ import os
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("index.html", "now.html", "projects.html", "other.html", "privacidad.html")
+PAGES = ("index.html", "now.html", "projects.html", "entrenamientos.html", "other.html", "privacidad.html")
 
 
 def https_url(value):
@@ -59,12 +59,7 @@ def build():
             blog = html.escape(https_url(blog), quote=True)
             link = f'''<section id="blog" aria-labelledby="blog-title">
         <h2 id="blog-title">Blog <span lang="es">en español</span></h2>
-        <p>Escribo sobre mis proyectos, los hackathons y lo que aprendo al construirlos.</p>
         <p><a href="{blog}/" hreflang="es">Leer Notas de Sebastian</a></p>
-        <ul lang="es">
-          <li><a href="{blog}/crab-chess-ajedrez-con-minijuegos/">Crab Chess, ajedrez con minijuegos</a></li>
-          <li><a href="{blog}/voces-de-la-plaza-inehack/">Voces de la Plaza, una aventura de participación ciudadana</a></li>
-        </ul>
       </section>'''
         else:
             source = source.replace('      <a href="projects.html#blog">blog</a>\n', "")

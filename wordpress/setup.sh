@@ -5,7 +5,7 @@ if ! wp core is-installed; then
   wp core install --url="$BLOG_URL" --title="Notas de Sebastian" \
     --admin_user="$WP_ADMIN_USER" --admin_password="$WP_ADMIN_PASSWORD" \
     --admin_email="$WP_ADMIN_EMAIL" --skip-email
-  wp post update 1 2 --post_status=draft
+  wp post delete 1 2 3
 fi
 wp language core install es_MX --activate
 wp theme install twentytwentyfive --activate
