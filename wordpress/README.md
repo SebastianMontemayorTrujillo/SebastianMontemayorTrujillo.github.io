@@ -11,7 +11,7 @@
 
 El sitio local está limitado a loopback y excluido de buscadores. El script crea las páginas que faltan y configura la navegación, la cabecera y el pie del tema.
 
-El menú y el pie enlazan a `/projects.html#blog` en `PORTFOLIO_URL`. El sitio personal enlaza al blog desde la dirección `blog_url` configurada en site.json.
+El menú y el pie enlazan a la portada de `PORTFOLIO_URL`. El sitio personal enlaza directamente al blog con la dirección `blog_url` configurada en site.json.
 
 ## InfinityFree
 

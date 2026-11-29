@@ -81,7 +81,7 @@ def audit():
         checks.append({"origin": origin, "errors": errors})
 
     opener = build_opener(NoRedirect())
-    for path in ("/", "/now.html", "/projects.html?from=health", "/other.html"):
+    for path in ("/", "/now.html", "/entrenamientos.html?from=health", "/other.html"):
         errors = []
         try:
             status, headers, _ = fetch("https://sebastian-portfolio-psi.vercel.app" + path, opener)

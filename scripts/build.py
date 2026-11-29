@@ -7,7 +7,7 @@ import os
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("index.html", "now.html", "projects.html", "entrenamientos.html", "other.html", "privacidad.html")
+PAGES = ("index.html", "now.html", "entrenamientos.html", "other.html", "privacidad.html")
 
 
 def https_url(value):
@@ -22,8 +22,14 @@ def build():
     origin = https_url(os.getenv("SITE_URL") or config["site_url"] or
                        "https://" + os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "sebastianmontemayortrujillo.github.io"))
     output = ROOT / "dist"
-    output.mkdir(exist_ok=True)
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir()
     production = os.getenv("VERCEL_ENV") == "production"
+    blog_url = config["blog_url"]
+    blog_link = f'<a href="{html.escape(https_url(blog_url), quote=True)}/">blog</a>' if blog_url else ""
+    form_url = config["entrenamientos_form_url"]
+    form_link = f'<p><a href="{html.escape(https_url(form_url), quote=True)}">Formulario</a></p>' if form_url else ""
     for page in PAGES:
         source = (ROOT / page).read_text()
         source = source.replace("https://sebastianmontemayortrujillo.github.io", html.escape(origin, quote=True))
@@ -49,21 +55,8 @@ def build():
             ]}
             data = json.dumps(graph, ensure_ascii=False).replace("<", "\\u003c")
             source = source.replace("</head>", f'<script type="application/ld+json">{data}</script>\n</head>')
-        for project in ("xdchess", "inehack"):
-            url = config[project + "_url"]
-            link = f'<a href="{html.escape(https_url(url), quote=True)}">Probar la demo</a>' if url else ""
-            source = source.replace(f"<!-- {project}-demo -->", link)
-        blog = config["blog_url"]
-        link = ""
-        if blog:
-            blog = html.escape(https_url(blog), quote=True)
-            link = f'''<section id="blog" aria-labelledby="blog-title">
-        <h2 id="blog-title">Blog <span lang="es">en español</span></h2>
-        <p><a href="{blog}/" hreflang="es">Leer Notas de Sebastian</a></p>
-      </section>'''
-        else:
-            source = source.replace('      <a href="projects.html#blog">blog</a>\n', "")
-        source = source.replace("<!-- blog-link -->", link)
+        source = source.replace("<!-- blog-link -->", blog_link)
+        source = source.replace("<!-- entrenamientos-link -->", form_link)
         if page != "privacidad.html":
             privacy = '<p><a href="privacidad.html">Privacidad</a></p>'
             if "</footer>" in source:

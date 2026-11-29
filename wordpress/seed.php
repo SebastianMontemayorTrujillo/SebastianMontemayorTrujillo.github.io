@@ -6,7 +6,6 @@ $parts = wp_parse_url($portfolio_url);
 if (!$parts || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
     WP_CLI::error('URL HTTPS inválida: PORTFOLIO_URL');
 }
-$projects_url = $portfolio_url . '/projects.html#blog';
 $pages = json_decode(file_get_contents(__DIR__ . '/content.json'), true, 512, JSON_THROW_ON_ERROR);
 $author = get_user_by('login', getenv('WP_ADMIN_USER') ?: 'sebastian');
 if (!$author) { WP_CLI::error('No se encontró al autor del blog'); }
@@ -46,7 +45,7 @@ foreach (['inicio' => 'Inicio', 'blog' => 'Blog'] as $slug => $label) {
     $navigation .= '<!-- wp:navigation-link ' . wp_json_encode($attrs) . ' /-->';
 }
 $navigation .= '<!-- wp:navigation-link ' . wp_json_encode([
-    'label' => 'Volver a proyectos', 'type' => 'custom', 'url' => $projects_url, 'kind' => 'custom',
+    'label' => 'Sitio personal', 'type' => 'custom', 'url' => $portfolio_url . '/', 'kind' => 'custom',
 ]) . ' /-->';
 $nav = get_page_by_path('navegacion-del-blog', OBJECT, 'wp_navigation');
 $nav_id = wp_insert_post(['ID' => $nav ? $nav->ID : 0, 'post_name' => 'navegacion-del-blog',
@@ -56,8 +55,7 @@ $header = '<!-- wp:group {"align":"wide","style":{"spacing":{"padding":{"top":"2
     '<!-- wp:navigation {"ref":' . $nav_id . ',"overlayMenu":"mobile"} /--></div><!-- /wp:group -->';
 $footer = '<!-- wp:group {"align":"wide","style":{"spacing":{"padding":{"top":"48px","bottom":"32px"}}},"layout":{"type":"constrained"}} -->' .
     '<div class="wp-block-group alignwide" style="padding-top:48px;padding-bottom:32px"><!-- wp:site-title {"level":0} /-->' .
-    '<!-- wp:paragraph --><p><a href="' . esc_url($portfolio_url) . '">Sitio personal de Sebastian</a> · ' .
-    '<a href="' . esc_url($projects_url) . '">Volver a proyectos</a></p><!-- /wp:paragraph -->' .
+    '<!-- wp:paragraph --><p><a href="' . esc_url($portfolio_url . '/') . '">Sitio personal</a></p><!-- /wp:paragraph -->' .
     '<!-- wp:paragraph --><p><a href="' . esc_url($portfolio_url . '/privacidad.html') . '">Privacidad</a></p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 foreach (['header' => $header, 'footer' => $footer] as $slug => $content) {
     $existing = get_posts(['post_type' => 'wp_template_part', 'name' => $slug, 'numberposts' => 1,
