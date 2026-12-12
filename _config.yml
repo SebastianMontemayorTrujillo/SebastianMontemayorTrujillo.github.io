@@ -1,0 +1,9 @@
+# A branch-based GitHub Pages build needs only the production site at the root.
+exclude:
+  - scripts
+  - tasks
+  - wordpress
+  - legacy-vercel
+  - README.md
+  - site.json
+  - vercel.json

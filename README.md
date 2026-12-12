@@ -4,7 +4,9 @@ Personal website with a separate WordPress blog.
 
 ## Build and deploy
 
-GitHub Pages publishes the built `dist/` directory through `.github/workflows/pages.yml` whenever the website changes on `main`. The workflow runs the build checks before deployment. The personal site uses the GitHub Pages origin configured in `site.json`.
+Edit page content in `scripts/templates/` and the public links in `site.json`. Run `python3 scripts/build.py --sync-pages` and commit the generated HTML, robots.txt and sitemap.xml in the repository root alongside your changes. The sync command uses the configured production origin even if your shell has preview settings.
+
+GitHub Pages can publish directly from the root of `main` or via the `dist/` artifact in `.github/workflows/pages.yml`. Both paths serve the same production pages. The tests check the root files against a fresh build. The Jekyll configuration excludes tooling, templates and WordPress files from branch-based builds.
 
 Set the public blog address and the Google Forms responder URL in `site.json` using `blog_url` and `entrenamientos_form_url`. Empty values omit their links. Run `python3 scripts/build.py` to generate only public HTML/CSS, robots.txt and sitemap.xml in `dist/`.
 
