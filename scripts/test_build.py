@@ -13,6 +13,16 @@ spec.loader.exec_module(build)
 
 
 class BuildTests(unittest.TestCase):
+    def test_branch_pages_match_production_even_in_a_preview_environment(self):
+        preview = {'VERCEL_ENV': 'preview', 'SITE_URL': 'https://preview.example'}
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, preview):
+            output = Path(directory)
+            build.render(output, for_pages=True)
+            for name in build.GENERATED:
+                with self.subTest(name=name):
+                    self.assertEqual((build.ROOT / name).read_bytes(), (output / name).read_bytes(),
+                                     'Refresh the site with python3 scripts/build.py --sync-pages')
+
     def test_rejects_non_https_and_credentials(self):
         for value in ['javascript:alert(1)', 'http://example.com', 'https://user:secret@example.com']:
             with self.assertRaises(ValueError):
@@ -25,8 +35,10 @@ class BuildTests(unittest.TestCase):
                       'entrenamientos_form_url': 'https://forms.gle/test',
                       'google_site_verification': 'test-google', 'bing_site_verification': 'test-bing'}
             (root / 'site.json').write_text(json.dumps(config))
+            templates = Path('scripts/templates')
+            (root / templates).mkdir(parents=True)
             for page in build.PAGES:
-                (root / page).write_text((build.ROOT / page).read_text())
+                (root / templates / page).write_text((build.ROOT / templates / page).read_text())
             (root / 'style.css').write_text('body {}')
             (root / '.env').write_text('PRIVATE=do-not-copy')
             output = root / 'dist'

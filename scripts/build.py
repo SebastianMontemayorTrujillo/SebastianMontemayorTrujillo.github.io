@@ -1,6 +1,7 @@
 """Build a small static portfolio; only copy public assets into dist."""
 from pathlib import Path
 from urllib.parse import urlsplit
+import argparse
 import html
 import json
 import os
@@ -8,6 +9,8 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ("index.html", "now.html", "entrenamientos.html", "other.html", "privacidad.html")
+GENERATED = (*PAGES, "robots.txt", "sitemap.xml")
+DEFAULT_HOST = "sebastianmontemayortrujillo.github.io"
 
 
 def https_url(value):
@@ -17,21 +20,33 @@ def https_url(value):
     return value.rstrip("/")
 
 
-def build():
-    config = json.loads((ROOT / "site.json").read_text())
-    origin = https_url(os.getenv("SITE_URL") or config["site_url"] or
-                       "https://" + os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "sebastianmontemayortrujillo.github.io"))
+def build(*, sync_pages=False):
     output = ROOT / "dist"
     if output.exists():
         shutil.rmtree(output)
     output.mkdir()
-    production = os.getenv("VERCEL_ENV") == "production"
+    render(output, for_pages=sync_pages)
+    if sync_pages:
+        for name in GENERATED:
+            shutil.copyfile(output / name, ROOT / name)
+
+
+def render(output, *, for_pages=False):
+    config = json.loads((ROOT / "site.json").read_text())
+    if for_pages:
+        # Never publish a preview domain or preview robots policy in the source branch.
+        origin = https_url(config["site_url"] or "https://" + DEFAULT_HOST)
+        production = True
+    else:
+        origin = https_url(os.getenv("SITE_URL") or config["site_url"] or
+                           "https://" + os.getenv("VERCEL_PROJECT_PRODUCTION_URL", DEFAULT_HOST))
+        production = os.getenv("VERCEL_ENV") == "production"
     blog_url = config["blog_url"]
     blog_link = f'<a href="{html.escape(https_url(blog_url), quote=True)}/">blog</a>' if blog_url else ""
     form_url = config["entrenamientos_form_url"]
     form_link = f'<p><a href="{html.escape(https_url(form_url), quote=True)}">Formulario</a></p>' if form_url else ""
     for page in PAGES:
-        source = (ROOT / page).read_text()
+        source = (ROOT / "scripts" / "templates" / page).read_text()
         source = source.replace("https://sebastianmontemayortrujillo.github.io", html.escape(origin, quote=True))
         # The source repository never contained og.png. Avoid broken share images.
         source = "\n".join(line for line in source.splitlines()
@@ -73,4 +88,7 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sync-pages", action="store_true",
+                        help="Refresh the production HTML, robots.txt and sitemap.xml in the repository root")
+    build(sync_pages=parser.parse_args().sync_pages)
