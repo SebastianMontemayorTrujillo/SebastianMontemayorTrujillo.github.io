@@ -23,17 +23,28 @@ class Head(HTMLParser):
         super().__init__()
         self.canonical = None
         self.description = ""
-        self.robots = ""
+        self.robots = []
         self.links = []
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
         if tag == "link" and attrs.get("rel") == "canonical":
             self.canonical = attrs.get("href")
-        if tag == "meta" and attrs.get("name") in ("robots", "description"):
-            setattr(self, attrs["name"], attrs.get("content", ""))
+        if tag == "meta":
+            name = (attrs.get("name") or "").lower()
+            content = attrs.get("content") or ""
+            if name == "robots":
+                self.robots.append(content)
+            elif name == "description":
+                self.description = content
         if tag == "a":
             self.links.append(attrs.get("href", ""))
+
+
+def blocks_indexing(value):
+    # "none" means noindex and nofollow, except as a preview setting.
+    value = re.sub(r"max-image-preview\s*:\s*none\b", "", value.lower())
+    return bool(re.search(r"(?:^|[:,\s])(?:noindex|none)(?=$|[,\s])", value))
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -65,7 +76,8 @@ def audit():
                 errors.append("Canonical differs from production origin")
             if not head.description:
                 errors.append("Description missing")
-            if "noindex" in (head.robots + " " + headers.get("X-Robots-Tag", "")).lower():
+            directives = head.robots + headers.get_all("X-Robots-Tag", [])
+            if any(blocks_indexing(value) for value in directives):
                 errors.append("Production HTML has noindex")
             if PRIVACY not in head.links and "privacidad.html" not in head.links:
                 errors.append("Privacy link missing")
